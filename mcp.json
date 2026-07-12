@@ -1,0 +1,13 @@
+{
+  "//": "MCP servers the Hermes Classmate agent connects to. The Convex server lets the agent read curriculum/plan/profiles and hand results back, so generation/evaluation share one source of truth with the deterministic backend.",
+  "mcpServers": {
+    "convex": {
+      "//": "Convex ships an MCP server. Verify the exact command for your Convex version (e.g. `npx convex mcp start`).",
+      "command": "npx",
+      "args": ["-y", "convex", "mcp", "start"],
+      "env": {
+        "CONVEX_URL": "${CONVEX_URL}"
+      }
+    }
+  }
+}

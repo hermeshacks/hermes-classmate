@@ -1,0 +1,18 @@
+# Scheduled quiz preparation (doc Workflow B: "automatic Friday-quiz preparation").
+# Verify field names against `hermes cron` in your installed version — the schedule
+# also accepts natural language ("every Friday at 7am").
+name: friday-quiz-prep
+schedule: "0 7 * * 5"      # Fridays 07:00
+timezone: Asia/Kolkata
+skills:
+  - cbse-question-authoring
+  - cbse-student-profile-authoring
+instruction: |
+  Prepare this week's formative quiz for class-7a.
+  1. Ask the Convex backend (via MCP) which concepts are taught and each student's
+     current profile + skill card.
+  2. For every student who has a profile, author their personalized question
+     variants to the blueprint the backend provides. Do NOT invent concepts or
+     change marks.
+  3. Leave the assembled instances in "not-started" for the teacher to approve.
+  Never publish without teacher approval.

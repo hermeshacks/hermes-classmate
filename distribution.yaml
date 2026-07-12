@@ -1,0 +1,28 @@
+# Hermes profile distribution manifest.
+# Install with:  hermes profile install github.com/<you>/hermes-classmate --alias classmate
+name: hermes-classmate
+version: 0.1.0
+author: growthx
+description: >
+  The AI language layer for a personalized CBSE (Grade 7 Mathematics) assessment
+  platform. Authors questions to spec, grades reasoning responses with a cognitive
+  taxonomy, and maintains a per-student SKILL.md personalization card. Pairs with a
+  Convex deterministic backend (this repo's convex/ directory).
+
+# Environment the agent needs at install time.
+env:
+  - key: CONVEX_URL
+    description: Base URL of the Convex deployment exposing the assessment API/MCP.
+    prompt: "Convex deployment URL (e.g. https://<name>.convex.cloud)"
+  - key: TAXONOMY
+    description: Cognitive taxonomy for evaluation — blooms | solo.
+    default: blooms
+
+# Ship the agent brain; never ship secrets or per-user runtime data (Hermes
+# already hard-excludes auth.json, memories/, sessions/, state.db*, local/).
+includes:
+  - SOUL.md
+  - config.yaml
+  - skills/
+  - cron/
+  - mcp.json

@@ -1,0 +1,24 @@
+# Hermes Classmate agent config.
+# The Convex backend calls this agent through the OpenAI-compatible gateway
+# (`hermes gateway`, http://127.0.0.1:8642/v1). The `model` sent by Convex is the
+# profile name; the ACTUAL model is chosen here, server-side.
+
+model:
+  # Any provider Hermes supports (Nous Portal, OpenRouter, OpenAI, Anthropic, ...).
+  # Pick a strong reasoning model for grading + question authoring.
+  provider: nous-portal
+  name: Hermes-4-405B
+  temperature: 0.4
+  max_tokens: 2000
+
+reasoning: medium
+
+# The assessment work only needs skills + light filesystem for skill_manage.
+toolsets:
+  - skills
+  - filesystem
+
+skills:
+  # Let the agent write per-student SKILL.md cards without a manual approval gate.
+  # Flip to true if you want to review each profile write.
+  write_approval: false
