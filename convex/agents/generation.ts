@@ -96,3 +96,29 @@ export async function generateQuestion(
     { temperature: 0.6, maxTokens: 1200 },
   );
 }
+
+/**
+ * Coerce a raw Hermes reply into a well-typed GeneratedQuestion. LLMs frequently
+ * emit numbers where strings are expected (answerKey: 4, options: [1,2,3]), which
+ * both crashes deterministic validation and violates the Convex string schema on
+ * insert. Normalizing here keeps every downstream stage on solid ground.
+ */
+export function normalizeGenerated(raw: any): GeneratedQuestion {
+  const s = (x: any) => (x === undefined || x === null ? "" : String(x));
+  const q = raw ?? {};
+  const tol = Number(q.tolerance);
+  return {
+    prompt: s(q.prompt),
+    options: Array.isArray(q.options) ? q.options.map(s) : undefined,
+    answerKey: s(q.answerKey),
+    acceptableAnswers: Array.isArray(q.acceptableAnswers)
+      ? q.acceptableAnswers.map(s)
+      : [],
+    tolerance: Number.isFinite(tol) ? tol : undefined,
+    rubric: Array.isArray(q.rubric)
+      ? q.rubric.map((r: any) => ({ criterion: s(r?.criterion), marks: Number(r?.marks) || 0 }))
+      : [],
+    expectedReasoning: q.expectedReasoning == null ? undefined : s(q.expectedReasoning),
+    misconceptionProbe: q.misconceptionProbe == null ? undefined : s(q.misconceptionProbe),
+  };
+}

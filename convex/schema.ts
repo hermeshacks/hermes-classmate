@@ -81,7 +81,14 @@ export default defineSchema({
     studentId: v.string(),
     classId: v.string(),
     name: v.string(),
-  }).index("by_studentId", ["studentId"]),
+    // Captured at self-enrollment (student opens a broadcast link). Optional so
+    // the seeded demo students remain valid.
+    rollNo: v.optional(v.string()),
+    grade: v.optional(v.number()),
+    enrolledAt: v.optional(v.number()),
+  })
+    .index("by_studentId", ["studentId"])
+    .index("by_class", ["classId"]),
 
   studentProfiles: defineTable({
     studentId: v.string(),
@@ -212,7 +219,31 @@ export default defineSchema({
     totalMarksAvailable: v.number(),
     totalMarksEarned: v.number(),
     evaluatedAt: v.number(),
-  }).index("by_instance", ["instanceId"]),
+  })
+    .index("by_instance", ["instanceId"])
+    .index("by_student", ["studentId"]),
+
+  // ---- Broadcasts (teacher shares a test via a link/code) ------------------
+  broadcasts: defineTable({
+    token: v.string(), // short shareable code, e.g. "MATH-7A-3F9K"
+    classId: v.string(),
+    definitionId: v.id("assessmentDefinitions"),
+    kind: v.union(v.literal("baseline"), v.literal("personalized")),
+    title: v.string(),
+    active: v.boolean(),
+    createdAt: v.number(),
+  }).index("by_token", ["token"]).index("by_class", ["classId"]),
+
+  // ---- Teacher <-> student chat --------------------------------------------
+  messages: defineTable({
+    classId: v.string(),
+    studentId: v.string(),
+    sender: v.union(v.literal("teacher"), v.literal("student")),
+    text: v.string(),
+    createdAt: v.number(),
+    readByTeacher: v.boolean(),
+    readByStudent: v.boolean(),
+  }).index("by_student", ["studentId"]),
 
   // ---- Ops / audit ----------------------------------------------------------
   hermesRuns: defineTable({

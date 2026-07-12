@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink font-body antialiased;
+    background-image: radial-gradient(#1111110d 1.4px, transparent 1.4px);
+    background-size: 26px 26px;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display font-bold tracking-tight;
+  }
+  ::selection {
+    @apply bg-brand-yellow text-ink;
+  }
+}
+
+@layer components {
+  /* Hard-bordered "sticker" surface used everywhere. */
+  .neo-card {
+    @apply border-3 border-ink rounded-neo bg-white shadow-neo-lg;
+  }
+  .neo-inset {
+    @apply border-3 border-ink rounded-neo;
+  }
+  /* Section horizontal rhythm. */
+  .neo-container {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+}
+
+/* Respect reduced-motion for all the floaty stuff. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

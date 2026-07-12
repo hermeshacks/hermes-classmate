@@ -18,7 +18,7 @@ import { action, query, internalMutation, internalQuery } from "./_generated/ser
 import { internal, api } from "./_generated/api.js";
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel.js";
-import { generateQuestion, type QuestionSpec, type GeneratedQuestion } from "./agents/generation.js";
+import { generateQuestion, normalizeGenerated, type QuestionSpec, type GeneratedQuestion } from "./agents/generation.js";
 import { validateQuestion } from "./core/validation.js";
 import { activeTaxonomy, levels, type TaxonomyName } from "./core/taxonomy.js";
 import { buildBlueprint, type ConceptContext } from "./core/blueprint.js";
@@ -233,8 +233,11 @@ async function generateValidated(
     error: res.error,
   });
   if (res.ok && res.data) {
-    const check = validateQuestion(spec.type, spec.marks, res.data);
-    if (check.ok) return { q: res.data, validated: true, usedFallback: false };
+    // Coerce LLM output to correct types (numbers-as-answerKey, etc.) before
+    // validation + insert, so a stray type never crashes generation.
+    const q = normalizeGenerated(res.data);
+    const check = validateQuestion(spec.type, spec.marks, q);
+    if (check.ok) return { q, validated: true, usedFallback: false };
   }
   return { q: fallbackQuestion(spec, seed), validated: true, usedFallback: true };
 }

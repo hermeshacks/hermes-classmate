@@ -16,22 +16,25 @@ export function validateQuestion(
   q: GeneratedQuestion,
 ): ValidationResult {
   const errors: string[] = [];
+  // Defensive: never assume the LLM gave us the right primitive types.
+  const str = (x: unknown) => (x == null ? "" : String(x));
+  const prompt = str(q.prompt);
+  const answerKey = str(q.answerKey);
+  const options = Array.isArray(q.options) ? q.options.map(str) : undefined;
 
-  if (!q.prompt || q.prompt.trim().length < 5) errors.push("prompt too short");
-  if (!q.answerKey || q.answerKey.trim() === "")
-    errors.push("missing answerKey");
+  if (prompt.trim().length < 5) errors.push("prompt too short");
+  if (answerKey.trim() === "") errors.push("missing answerKey");
 
   // Rubric marks must equal question marks.
-  const rubricSum = (q.rubric ?? []).reduce((s, r) => s + (r.marks ?? 0), 0);
+  const rubricSum = (q.rubric ?? []).reduce((s, r) => s + (Number(r?.marks) || 0), 0);
   if (Math.abs(rubricSum - marks) > 1e-6)
     errors.push(`rubric marks ${rubricSum} != question marks ${marks}`);
 
   if (type === "mcq") {
-    if (!q.options || q.options.length < 2)
-      errors.push("mcq needs >=2 options");
+    if (!options || options.length < 2) errors.push("mcq needs >=2 options");
     else {
-      const matches = q.options.filter(
-        (o) => o.trim().toLowerCase() === q.answerKey.trim().toLowerCase(),
+      const matches = options.filter(
+        (o) => o.trim().toLowerCase() === answerKey.trim().toLowerCase(),
       );
       if (matches.length !== 1)
         errors.push("mcq answerKey must match exactly one option");
@@ -39,7 +42,7 @@ export function validateQuestion(
   }
 
   if (type === "numeric") {
-    if (!Number.isFinite(Number(q.answerKey.replace(/^.*=\s*/, "").trim())))
+    if (!Number.isFinite(Number(answerKey.replace(/^.*=\s*/, "").trim())))
       errors.push("numeric answerKey is not a number");
   }
 

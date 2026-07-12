@@ -9,6 +9,7 @@
 
 import { query, mutation, internalQuery, internalMutation } from "./_generated/server.js";
 import { v } from "convex/values";
+import { ensureProfileDoc } from "./lib/ensure.js";
 
 const DIFFICULTY = v.union(
   v.literal("easy"),
@@ -62,28 +63,18 @@ export const getProfileInternal = internalQuery({
 /** Create the empty baseline profile for a student if one doesn't exist yet. */
 export const ensureProfile = internalMutation({
   args: { studentId: v.string(), classId: v.string() },
-  handler: async (ctx, { studentId, classId }) => {
-    const existing = await ctx.db
-      .query("studentProfiles")
+  handler: async (ctx, { studentId, classId }) =>
+    ensureProfileDoc(ctx.db, studentId, classId),
+});
+
+/** Public: fetch a student record (student app reads this on return visits). */
+export const getStudent = query({
+  args: { studentId: v.string() },
+  handler: async (ctx, { studentId }) => {
+    return ctx.db
+      .query("students")
       .withIndex("by_studentId", (q) => q.eq("studentId", studentId))
       .unique();
-    if (existing) return existing._id;
-
-    return ctx.db.insert("studentProfiles", {
-      studentId,
-      classId,
-      conceptMastery: {},
-      evidenceCount: {},
-      misconceptions: [],
-      recommendedDifficulty: "medium",
-      trend: undefined,
-      lastAssessmentAt: undefined,
-      skillMarkdown:
-        "# Student Skill Card\n\n_No evaluations yet — this student is on the baseline assessment._\n",
-      skillVersion: 0,
-      profileVersion: 0,
-      isBaseline: true,
-    });
   },
 });
 
