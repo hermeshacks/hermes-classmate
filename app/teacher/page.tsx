@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useQuery, useAction, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Button, ButtonLink, Card, Chip, MasteryBar, Stat, cx, type Accent } from "@/components/ui";
-import { Radio, Copy, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { Button, ButtonLink, Card, Chip, Field, MasteryBar, Stat, cx } from "@/components/ui";
+import { Radio, Copy, TrendingUp, TrendingDown, Minus, Search, CreditCard } from "lucide-react";
 
 const CLASS_ID = "class-7a";
 
@@ -14,10 +14,17 @@ export default function TeacherDashboard() {
   const createBaseline = useAction(api.broadcasts.createBaseline);
   const createPersonalized = useAction(api.broadcasts.createPersonalized);
   const setProgress = useMutation(api.teacher.setTeachingProgress);
+  const billing = useQuery(api.billing.statusForClass, { classId: CLASS_ID });
+  const createCheckout = useAction(api.billing.createCheckout);
+  const research = useAction(api.research.search);
 
   const [busy, setBusy] = useState<string | null>(null);
   const [lastCode, setLastCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [productId, setProductId] = useState(process.env.NEXT_PUBLIC_DODO_PRODUCT_ID ?? "");
+  const [billingEmail, setBillingEmail] = useState("");
+  const [researchQuery, setResearchQuery] = useState("");
+  const [researchResults, setResearchResults] = useState<Array<{ name: string; url: string; content: string }>>([]);
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
@@ -30,6 +37,34 @@ export default function TeacherDashboard() {
       setLastCode(res.token);
     } catch (e: any) {
       alert(e?.message ?? "Failed");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function startCheckout() {
+    setBusy("checkout");
+    try {
+      const result = await createCheckout({
+        classId: CLASS_ID,
+        productId,
+        customerEmail: billingEmail,
+        returnUrl: `${window.location.origin}/teacher?checkout=complete`,
+      });
+      window.location.assign(result.checkoutUrl);
+    } catch (error: any) {
+      alert(error?.message ?? "Unable to start checkout");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function runResearch() {
+    setBusy("research");
+    try {
+      setResearchResults(await research({ query: researchQuery }));
+    } catch (error: any) {
+      alert(error?.message ?? "Research failed");
     } finally {
       setBusy(null);
     }
@@ -84,6 +119,37 @@ export default function TeacherDashboard() {
           </div>
         )}
       </Card>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <Card accent="mint" className="p-6">
+          <div className="flex items-center gap-2"><CreditCard className="h-6 w-6" /><h2 className="text-2xl">School billing</h2></div>
+          <p className="mt-1 font-body text-sm">Dodo Payments status: <strong>{billing?.status ?? "not connected"}</strong></p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <Field label="Dodo product ID" value={productId} onChange={(event) => setProductId(event.target.value)} placeholder="pdt_..." />
+            <Field label="Billing email" type="email" value={billingEmail} onChange={(event) => setBillingEmail(event.target.value)} placeholder="admin@school.edu" />
+          </div>
+          <Button className="mt-4" accent="white" disabled={busy === "checkout" || !productId || !billingEmail} onClick={startCheckout}>
+            {busy === "checkout" ? "Opening checkout…" : "Subscribe with Dodo"}
+          </Button>
+        </Card>
+
+        <Card accent="blue" className="p-6">
+          <div className="flex items-center gap-2"><Search className="h-6 w-6" /><h2 className="text-2xl">Research with Linkup</h2></div>
+          <p className="mt-1 font-body text-sm">Fetch current sources for lesson planning or assessment context.</p>
+          <div className="mt-4 flex gap-3">
+            <Field className="min-w-0 flex-1" label="Research query" value={researchQuery} onChange={(event) => setResearchQuery(event.target.value)} placeholder="Latest real-world examples of simple equations" />
+            <Button className="self-end" accent="white" disabled={busy === "research" || researchQuery.trim().length < 3} onClick={runResearch}>
+              {busy === "research" ? "Searching…" : "Search"}
+            </Button>
+          </div>
+          {researchResults.length > 0 && <div className="mt-4 space-y-2">
+            {researchResults.map((result) => <a className="block rounded-neo border-3 border-ink bg-white p-3 font-body text-sm hover:shadow-neo" href={result.url} key={result.url} rel="noreferrer" target="_blank">
+              <strong className="font-display">{result.name}</strong>
+              <span className="mt-1 block opacity-70">{result.content}</span>
+            </a>)}
+          </div>}
+        </Card>
+      </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         {/* Roster */}

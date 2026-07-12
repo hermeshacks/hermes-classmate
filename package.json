@@ -15,12 +15,17 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@x402/core": "^2.18.0",
+    "@x402/evm": "^2.18.0",
     "convex": "^1.17.0",
     "framer-motion": "^11.11.0",
+    "linkup-sdk": "^3.2.7",
     "lucide-react": "^0.454.0",
     "next": "^15.0.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "svix": "^1.96.1",
+    "viem": "^2.55.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

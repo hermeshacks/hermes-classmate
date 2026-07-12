@@ -245,6 +245,29 @@ export default defineSchema({
     readByStudent: v.boolean(),
   }).index("by_student", ["studentId"]),
 
+  // ---- School/class billing (Dodo Payments) -------------------------------
+  billingAccounts: defineTable({
+    classId: v.string(),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("active"),
+      v.literal("past_due"),
+      v.literal("cancelled"),
+    ),
+    customerId: v.optional(v.string()),
+    subscriptionId: v.optional(v.string()),
+    productId: v.optional(v.string()),
+    lastEvent: v.optional(v.string()),
+    updatedAt: v.number(),
+  }).index("by_class", ["classId"]),
+
+  processedWebhookEvents: defineTable({
+    provider: v.literal("dodo"),
+    eventId: v.string(),
+    eventType: v.string(),
+    processedAt: v.number(),
+  }).index("by_provider_event", ["provider", "eventId"]),
+
   // ---- Ops / audit ----------------------------------------------------------
   hermesRuns: defineTable({
     agent: v.string(), // "question-generation" | "semantic-evaluation" | "skill-authoring"

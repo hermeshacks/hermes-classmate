@@ -20,6 +20,8 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server.js";
 import { api } from "./_generated/api.js";
+import { internal } from "./_generated/api.js";
+import { Webhook } from "svix";
 
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data, null, 2), {
@@ -28,6 +30,42 @@ const json = (data: unknown, status = 200) =>
   });
 
 const http = httpRouter();
+
+http.route({
+  path: "/webhooks/dodo",
+  method: "POST",
+  handler: httpAction(async (ctx, req) => {
+    const secret = process.env.DODO_PAYMENTS_WEBHOOK_SECRET;
+    if (!secret) return json({ error: "Dodo webhook secret is not configured" }, 503);
+
+    const rawBody = await req.text();
+    let payload: any;
+    try {
+      payload = new Webhook(secret).verify(rawBody, {
+        "webhook-id": req.headers.get("webhook-id") ?? "",
+        "webhook-timestamp": req.headers.get("webhook-timestamp") ?? "",
+        "webhook-signature": req.headers.get("webhook-signature") ?? "",
+      });
+    } catch {
+      return json({ error: "Invalid webhook signature" }, 401);
+    }
+
+    const eventType = payload.type ?? payload.event_type;
+    const data = payload.data ?? payload;
+    const classId = data.metadata?.classId ?? payload.metadata?.classId;
+    if (!eventType || !classId) return json({ received: true, ignored: true });
+
+    await ctx.runMutation(internal.billing.applyWebhook, {
+      eventId: req.headers.get("webhook-id") ?? payload.id ?? crypto.randomUUID(),
+      eventType,
+      classId,
+      customerId: data.customer_id ?? data.customer?.customer_id,
+      subscriptionId: data.subscription_id,
+      productId: data.product_id,
+    });
+    return json({ received: true });
+  }),
+});
 
 http.route({
   path: "/baseline/generate",
