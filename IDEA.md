@@ -1,0 +1,1 @@
+The project is about building an evaluation engine using bloom ts Student Evaluation Framework, Competency-Based Assessment, Diagnostic Assessment. This evaluation engine would be used to generate personalised tests for students and send the results back to the teacher. It should be reinforced learnt based on the result of previous evaluations to build next evaluations.
