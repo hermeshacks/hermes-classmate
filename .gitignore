@@ -12,3 +12,10 @@ skills/students/*/
 .agents/
 .claude/
 skills-lock.json
+
+# Next.js static export output
+out/
+.next/
+
+# TS build info
+*.tsbuildinfo

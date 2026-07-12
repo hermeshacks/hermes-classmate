@@ -27,7 +27,7 @@ export default function StudentHome() {
           <Chip accent="white">Student</Chip>
           <h1 className="mt-3 text-3xl">Enter your join code</h1>
           <form
-            onSubmit={(e) => { e.preventDefault(); if (code.trim()) router.push(`/join/${code.trim().toUpperCase()}`); }}
+            onSubmit={(e) => { e.preventDefault(); if (code.trim()) router.push(`/join?code=${code.trim().toUpperCase()}`); }}
             className="mt-5 space-y-4"
           >
             <Field label="Join code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. K7M2QP" />
@@ -63,7 +63,7 @@ export default function StudentHome() {
                     <span className="ml-2 text-sm font-body opacity-70">{it.status}</span>
                   </div>
                   <ButtonLink
-                    href={it.status === "completed" || it.status === "review-required" ? `/student/result/${it.instanceId}` : `/student/test/${it.instanceId}`}
+                    href={it.status === "completed" || it.status === "review-required" ? `/student/result?id=${it.instanceId}` : `/student/test?id=${it.instanceId}`}
                     accent="yellow" size="sm"
                   >
                     {it.status === "completed" || it.status === "review-required" ? "View result" : "Continue"}

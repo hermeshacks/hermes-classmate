@@ -1,6 +1,14 @@
 /** Teacher-facing reads/writes: teaching progress + classroom dashboard. */
 import { mutation, query } from "./_generated/server.js";
 import { v } from "convex/values";
+import { getAuthUserId } from "@convex-dev/auth/server";
+
+/** Throw unless a school account is signed in (Convex Auth). */
+async function requireTeacher(ctx: { auth: any }) {
+  const userId = await getAuthUserId(ctx as any);
+  if (!userId) throw new Error("Not authenticated");
+  return userId;
+}
 
 const STATUS = v.union(
   v.literal("completed"),
@@ -14,6 +22,7 @@ const STATUS = v.union(
 export const setTeachingProgress = mutation({
   args: { classId: v.string(), conceptId: v.string(), status: STATUS },
   handler: async (ctx, { classId, conceptId, status }) => {
+    await requireTeacher(ctx);
     const existing = await ctx.db
       .query("teachingProgress")
       .withIndex("by_class_concept", (q) => q.eq("classId", classId).eq("conceptId", conceptId))
@@ -30,6 +39,7 @@ const avg = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.le
 export const classOverview = query({
   args: { classId: v.string() },
   handler: async (ctx, { classId }) => {
+    await requireTeacher(ctx);
     const students = await ctx.db
       .query("students")
       .withIndex("by_class", (q) => q.eq("classId", classId))

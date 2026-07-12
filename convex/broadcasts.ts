@@ -11,6 +11,7 @@ import { internal, api } from "./_generated/api.js";
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel.js";
 import { ensureProfileDoc, studentIdFor } from "./lib/ensure.js";
+import { getAuthUserId } from "@convex-dev/auth/server";
 
 function makeToken(): string {
   // 6 chars, unambiguous set (no 0/O/1/I). Math.random is allowed in actions.
@@ -37,6 +38,7 @@ export const insertBroadcast = internalMutation({
 export const createBaseline = action({
   args: { classId: v.string() },
   handler: async (ctx, { classId }) => {
+    if (!(await getAuthUserId(ctx))) throw new Error("Not authenticated");
     const res: any = await ctx.runAction(api.assessments.generateBaseline, { classId });
     const token = makeToken();
     await ctx.runMutation(internal.broadcasts.insertBroadcast, {
@@ -51,6 +53,7 @@ export const createBaseline = action({
 export const createPersonalized = action({
   args: { classId: v.string() },
   handler: async (ctx, { classId }) => {
+    if (!(await getAuthUserId(ctx))) throw new Error("Not authenticated");
     const res: any = await ctx.runAction(api.assessments.generatePersonalized, { classId });
     const token = makeToken();
     await ctx.runMutation(internal.broadcasts.insertBroadcast, {

@@ -1,11 +1,13 @@
 /** Read models for the student-card view and the post-assessment result page. */
 import { query } from "./_generated/server.js";
 import { v } from "convex/values";
+import { getAuthUserId } from "@convex-dev/auth/server";
 
-/** Full drill-down for one student: profile, skill.md, history. */
+/** Full drill-down for one student: profile, skill.md, history. (Teacher only.) */
 export const studentDetail = query({
   args: { studentId: v.string() },
   handler: async (ctx, { studentId }) => {
+    if (!(await getAuthUserId(ctx))) throw new Error("Not authenticated");
     const student = await ctx.db
       .query("students")
       .withIndex("by_studentId", (q) => q.eq("studentId", studentId))

@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { authTables } from "@convex-dev/auth/server";
 
 /**
  * MVP data model for the Personalized CBSE Assessment Intelligence Platform.
@@ -34,6 +35,9 @@ const questionType = v.union(
 const taxonomyLevel = v.string();
 
 export default defineSchema({
+  // Convex Auth tables (users, authSessions, authAccounts, …) for school login.
+  ...authTables,
+
   // ---- Curriculum knowledge base (seeded, never invented by Hermes) --------
   concepts: defineTable({
     conceptId: v.string(), // e.g. "one-step-equations"
@@ -244,6 +248,22 @@ export default defineSchema({
     readByTeacher: v.boolean(),
     readByStudent: v.boolean(),
   }).index("by_student", ["studentId"]),
+
+  // ---- Payments (Dodo Payments) --------------------------------------------
+  payments: defineTable({
+    // Our reference passed to Dodo as metadata, so the webhook can map back.
+    classId: v.string(),
+    sessionId: v.optional(v.string()), // Dodo checkout session id
+    paymentId: v.optional(v.string()), // Dodo payment id (from webhook)
+    status: v.string(), // "pending" | "succeeded" | "failed"
+    amount: v.optional(v.number()),
+    currency: v.optional(v.string()),
+    productId: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_class", ["classId"])
+    .index("by_session", ["sessionId"]),
 
   // ---- Ops / audit ----------------------------------------------------------
   hermesRuns: defineTable({

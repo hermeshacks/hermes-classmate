@@ -6,6 +6,7 @@ import { useQuery, useMutation, useAction } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { Button, Card, Chip, cx } from "@/components/ui";
+import { SpeakButton } from "@/components/speak";
 
 function TestInner() {
   const instanceId = String(useSearchParams().get("id") ?? "") as Id<"assessmentInstances">;
@@ -58,7 +59,10 @@ function TestInner() {
             <div className="flex items-start gap-3">
               <span className="grid h-9 w-9 shrink-0 place-items-center border-3 border-ink rounded-full bg-brand-yellow font-display font-bold shadow-neo">{i + 1}</span>
               <div className="w-full">
-                <p className="font-body text-lg">{q.prompt}</p>
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-body text-lg">{q.prompt}</p>
+                  <SpeakButton text={q.type === "mcq" && q.options ? `${q.prompt}. Options: ${q.options.join(", ")}` : q.prompt} />
+                </div>
                 <div className="mt-4">
                   {q.type === "mcq" && q.options ? (
                     <div className="grid gap-2">

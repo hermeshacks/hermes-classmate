@@ -6,6 +6,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { ButtonLink, Card, Chip, Markdown, cx } from "@/components/ui";
+import { SpeakButton } from "@/components/speak";
 import { CheckCircle2, Clock } from "lucide-react";
 
 function ResultInner() {
@@ -46,7 +47,10 @@ function ResultInner() {
                   {it.marksEarned === null ? "—" : `${it.marksEarned}/${it.marks}`}
                 </Chip>
               </div>
-              <p className="mt-2 font-body">{it.prompt}</p>
+              <div className="mt-2 flex items-start justify-between gap-2">
+                <p className="font-body">{it.prompt}</p>
+                {it.feedback && <SpeakButton text={it.feedback} />}
+              </div>
               <p className="mt-2 font-body text-sm opacity-70">Your answer: {it.response || <em>blank</em>}</p>
               {it.feedback && (
                 <div className={cx("mt-3 flex items-start gap-2 border-3 border-ink rounded-neo p-3", it.needsReview ? "bg-brand-orange/40" : "bg-brand-blue/30")}>
@@ -61,7 +65,10 @@ function ResultInner() {
 
       {result.skillMarkdown && (
         <Card accent="purple" className="mt-8 p-6">
-          <h2 className="text-2xl">Your learning card</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-2xl">Your learning card</h2>
+            <SpeakButton label="Read aloud" text={result.skillMarkdown.replace(/[#*`>_-]/g, " ")} />
+          </div>
           <div className="mt-2"><Markdown text={result.skillMarkdown} /></div>
         </Card>
       )}
