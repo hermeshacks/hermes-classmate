@@ -7,3 +7,8 @@ convex/_generated/
 
 # Hermes distribution runtime: keep per-student cards out of git (README stays)
 skills/students/*/
+
+# Convex-installed agent skill caches (local tooling, like node_modules)
+.agents/
+.claude/
+skills-lock.json
