@@ -29,11 +29,59 @@ const questionType = v.union(
   v.literal("reasoning"),
 );
 
+const appRole = v.union(
+  v.literal("school_admin"),
+  v.literal("teacher"),
+  v.literal("student"),
+);
+
 // Bloom's cognitive levels (default taxonomy). SOLO levels are stored as strings
 // too so the evaluation engine can switch taxonomy without a schema migration.
 const taxonomyLevel = v.string();
 
 export default defineSchema({
+  // ---- App authentication + workspace ownership ---------------------------
+  users: defineTable({
+    externalId: v.string(),
+    email: v.optional(v.string()),
+    fullName: v.string(),
+    role: appRole,
+    onboardingCompleted: v.boolean(),
+    schoolId: v.optional(v.id("schools")),
+    linkedStudentId: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_externalId", ["externalId"]),
+
+  schools: defineTable({
+    name: v.string(),
+    slug: v.string(),
+    onboardingStatus: v.union(
+      v.literal("draft"),
+      v.literal("billing_pending"),
+      v.literal("active"),
+    ),
+    subscriptionStatus: v.union(
+      v.literal("none"),
+      v.literal("trial"),
+      v.literal("active"),
+      v.literal("past_due"),
+    ),
+    dodoCustomerId: v.optional(v.string()),
+    dodoSubscriptionId: v.optional(v.string()),
+    planLabel: v.optional(v.string()),
+    createdBy: v.optional(v.id("users")),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_slug", ["slug"]),
+
+  processedWebhookEvents: defineTable({
+    provider: v.literal("dodo"),
+    eventId: v.string(),
+    eventType: v.string(),
+    processedAt: v.number(),
+  }).index("by_provider_event", ["provider", "eventId"]),
+
   // ---- Curriculum knowledge base (seeded, never invented by Hermes) --------
   concepts: defineTable({
     conceptId: v.string(), // e.g. "one-step-equations"

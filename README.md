@@ -1,6 +1,6 @@
 # Hermes Classmate
 
-Personalized CBSE Assessment Intelligence Platform — **MVP, API-first (no frontend)**.
+Personalized CBSE Assessment Intelligence Platform — **Convex backend + React frontend**.
 One vertical slice: CBSE · Grade 7 · Mathematics · *Simple Equations*; one teacher,
 5 students, weekly formative quiz.
 
@@ -56,7 +56,8 @@ mcp.json               agent → Convex data bridge
 ```bash
 npm install
 cp .env.example .env.local          # set Convex + Hermes gateway vars
-npx convex dev                      # generates convex/_generated, starts backend
+npx convex dev                      # connects to Convex Cloud, generates convex/_generated, starts backend
+npm run dev:frontend                # starts the React teacher + student app on :5173
 npx convex run seed:run             # seed curriculum, class, 5 students, plan
 
 # (optional AI layer) install + serve the Hermes agent
@@ -67,6 +68,54 @@ hermes gateway                      # OpenAI-compatible server on :8642
 If the Hermes gateway is **not** running, generation falls back to deterministic
 question templates and reasoning items are flagged for teacher review — the whole
 pipeline still runs end to end.
+
+## Frontend flows
+
+The new React frontend adds:
+
+- A school admin onboarding flow with billing handoff points for Dodo Payments
+- A teacher dashboard for class progress, roster state, and recent assessment runs
+- A student workspace with a schema-driven assessment player / input engine
+- Direct Convex calls for seeding, baseline generation, personalized generation,
+  submission, and evaluation
+
+The frontend reads from Convex queries instead of maintaining a separate client-only
+model. The key UI aggregation queries live in `convex/dashboard.ts`.
+
+The visual system is intentionally calmer than the neo-brutalist reference: muted
+surfaces, restrained blue accents, and fewer decorative elements so the app feels
+closer to an operational workspace than a marketing page.
+
+## Convex Cloud setup
+
+This repo now expects a real Convex Cloud deployment for the frontend to connect.
+
+1. Run `npx convex dev`
+2. Log into Convex and attach or create the project when prompted
+3. Let Convex generate `convex/_generated/*`
+4. Copy the deployment URL into `.env.local` as `VITE_CONVEX_URL=...` if it was not added automatically
+5. Run `npm run dev:frontend`
+
+For production builds, Convex's deployment docs recommend building with the production
+deployment URL available to the frontend. The current app is already wired to use
+`import.meta.env.VITE_CONVEX_URL`.
+
+## Clerk + Dodo setup
+
+Add these environment variables to `.env.local` before using the new onboarding flow:
+
+- `VITE_CLERK_PUBLISHABLE_KEY`
+- `CLERK_JWT_ISSUER_DOMAIN`
+- `DODO_PAYMENTS_API_KEY`
+- `DODO_PAYMENTS_MODE=test|live`
+- `VITE_DODO_MODE=test|live`
+- `VITE_DODO_SCHOOL_PRODUCT_ID`
+
+Role handling is now split across:
+
+- `school_admin`: school onboarding and billing-oriented workspace
+- `teacher`: instructional dashboard and assessment operations
+- `student`: focused assessment room with minimal distraction
 
 ## API
 
